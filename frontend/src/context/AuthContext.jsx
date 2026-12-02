@@ -39,9 +39,6 @@ export function AuthProvider({ children }) {
 
   async function register(name, email, password, confirmPassword, role) {
     const res = await registerUser({ name, email, password, confirmPassword, role });
-    localStorage.setItem('drm_token', res.data.token);
-    localStorage.setItem('drm_user', JSON.stringify(res.data.user));
-    setUser(res.data.user);
     return res.data.user;
   }
 

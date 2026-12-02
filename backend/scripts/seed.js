@@ -14,6 +14,7 @@
  *
  *   DEMO_PASSWORD=<private-value> pnpm run seed
  */
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 require('dotenv').config();
 const fs = require('fs');
 const crypto = require('crypto');

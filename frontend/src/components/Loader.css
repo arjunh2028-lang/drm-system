@@ -42,7 +42,8 @@
   font-size: 32px;
   -webkit-box-sizing: content-box;
   box-sizing: content-box;
-  height: 44px;
+  height: 48px;
+  line-height: 48px;
   padding: 0;
   display: -webkit-box;
   display: -ms-flexbox;
@@ -59,25 +60,26 @@
 .drm-loader-wrapper .loader p {
   margin: 0;
   padding: 0;
+  line-height: 48px;
   text-transform: lowercase;
 }
 
 .drm-loader-wrapper .words {
   overflow: hidden;
   position: relative;
-  height: 44px;
+  height: 48px;
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    black 20%,
-    black 80%,
+    black 12%,
+    black 88%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    black 20%,
-    black 80%,
+    black 12%,
+    black 88%,
     transparent 100%
   );
 }
@@ -89,6 +91,7 @@
 .drm-loader-wrapper .word {
   display: block;
   height: 100%;
+  line-height: 48px;
   padding-left: 8px;
   color: #8b5cf6;
   animation: spin_4991 4s infinite;

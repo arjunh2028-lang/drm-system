@@ -17,10 +17,16 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const requestUrl = error.config?.url || '';
+    const isAuthEndpoint = requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register');
+    const isAuthPage =
+      window.location.pathname.startsWith('/login') ||
+      window.location.pathname.startsWith('/register');
+
+    if (error.response && error.response.status === 401 && !isAuthEndpoint) {
       localStorage.removeItem('drm_token');
       localStorage.removeItem('drm_user');
-      if (window.location.pathname !== '/login') {
+      if (!isAuthPage) {
         window.location.href = '/login';
       }
     }
@@ -48,8 +54,17 @@ export const uploadContent = (formData, onUploadProgress) =>
     onUploadProgress,
   });
 export const getViewUrl = (id) => `${API_URL}/content/${id}/view?token=${localStorage.getItem('drm_token')}`;
+export const getContentViewFile = (id) => api.get(`/content/${id}/view`, { responseType: 'blob' });
 export const downloadContentFile = (id) => api.get(`/content/${id}/download`, { responseType: 'blob' });
 export const verifyIntegrity = (id) => api.get(`/content/${id}/verify`);
+export const registerAssetOnBlockchain = (id) => api.post(`/content/${id}/blockchain/register`);
+export const getAssetBlockchainStatus = (id) => api.get(`/content/${id}/blockchain`);
+
+// --- Wallet ---
+export const getWalletStatus = () => api.get('/wallet');
+export const createWalletChallenge = (address) => api.post('/wallet/challenge', { address });
+export const verifyWalletChallenge = (payload) => api.post('/wallet/verify', payload);
+export const autoLinkWallet = () => api.post('/wallet/auto-link');
 
 // --- Marketplace / Buyer ---
 export const getCatalogContent = () => api.get('/content/catalog');

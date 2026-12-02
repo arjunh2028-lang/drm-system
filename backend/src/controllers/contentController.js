@@ -254,6 +254,9 @@ const verifyIntegrity = asyncHandler(async (req, res) => {
     }
   } catch (err) {
     if (err.statusCode === 404) return res.json({ status: 'MISSING', storedHash: content.file_hash, currentHash: null });
+    if (err.message && (err.message.includes('does not match') || err.message.includes('failed integrity'))) {
+      return res.json({ status: 'MODIFIED', storedHash: content.file_hash, currentHash: 'TAMPERED_OR_MISMATCH' });
+    }
     await logSecurityEvent({ req, eventType: 'INTEGRITY_VERIFICATION_FAILED', contentId, outcome: 'ERROR', detail: 'Stored content failed integrity or decryption verification' });
     throw err;
   }
@@ -413,13 +416,23 @@ const verifyAllIntegrity = asyncHandler(async (req, res) => {
       missingCount++;
     } else {
       let currentHash;
-      if (item.encryption_status === 'ENCRYPTED') {
-        const plain = await readAuthorizedContent(item);
-        currentHash = require('crypto').createHash('sha256').update(plain).digest('hex');
-      } else currentHash = await sha256File(absolutePath);
-      const isVerified = currentHash === item.file_hash;
+      let isVerified = false;
+      try {
+        if (item.encryption_status === 'ENCRYPTED') {
+          const plain = await readAuthorizedContent(item);
+          currentHash = require('crypto').createHash('sha256').update(plain).digest('hex');
+        } else {
+          currentHash = await sha256File(absolutePath);
+        }
+        isVerified = currentHash === item.file_hash;
+      } catch (err) {
+        isVerified = false;
+        currentHash = 'TAMPERED_OR_MISMATCH';
+      }
+
       if (isVerified) verifiedCount++;
       else modifiedCount++;
+
       results.push({
         content_id: item.content_id,
         title: item.title,

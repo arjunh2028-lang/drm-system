@@ -125,11 +125,8 @@ export default function ModeratorLogin() {
           </button>
         </form>
 
-        <div className="auth-switch-portal" style={{ marginTop: '20px' }}>
-          Need a moderator account?{' '}
-          <Link to="/register?role=moderator" style={{ fontWeight: 600, color: '#d97706' }}>
-            Register as Moderator
-          </Link>
+        <div className="auth-switch-portal" style={{ marginTop: '20px', color: '#64748b' }}>
+          Moderator accounts are provisioned by a platform administrator.
         </div>
 
         <div style={{ borderTop: '1px solid #e2e8f0', marginTop: '20px', paddingTop: '16px', display: 'flex', justifyContent: 'center', gap: '16px', fontSize: '0.8rem', color: '#64748b' }}>

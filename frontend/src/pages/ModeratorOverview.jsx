@@ -74,6 +74,40 @@ export default function ModeratorOverview() {
     );
   });
 
+  const isScanClean = Boolean(
+    scanResult && scanResult.modifiedCount === 0 && scanResult.missingCount === 0
+  );
+  const flaggedItems = (scanResult?.results || []).filter((r) => r.status !== 'VERIFIED');
+  const alteredItems = flaggedItems.filter((r) => r.status === 'MODIFIED');
+  const missingItems = flaggedItems.filter((r) => r.status === 'MISSING');
+
+  function formatFlaggedLabel(entry) {
+    const matched = items.find((i) => i.content_id === entry.content_id);
+    return matched?.original_filename
+      ? `${entry.title} (${matched.original_filename})`
+      : `${entry.title} (#${entry.content_id})`;
+  }
+
+  function renderFlaggedLine(labelSingular, labelPlural, list, linkColor) {
+    if (list.length === 0) return null;
+    return (
+      <div style={{ fontSize: '0.84rem', color: 'var(--color-text)', marginTop: '6px' }}>
+        <strong>{list.length === 1 ? labelSingular : labelPlural}:</strong>{' '}
+        {list.map((entry, idx) => (
+          <React.Fragment key={entry.content_id}>
+            {idx > 0 && ', '}
+            <Link
+              to={`/content/${entry.content_id}`}
+              style={{ color: linkColor, fontWeight: 600, textDecoration: 'underline' }}
+            >
+              {formatFlaggedLabel(entry)}
+            </Link>
+          </React.Fragment>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="page-header">
@@ -106,27 +140,29 @@ export default function ModeratorOverview() {
         <div
           className="panel"
           style={{
-            background: scanResult.modifiedCount === 0 && scanResult.missingCount === 0 ? '#f0fdf4' : '#fff1f2',
-            borderColor: scanResult.modifiedCount === 0 && scanResult.missingCount === 0 ? '#bbf7d0' : '#fecdd3',
+            background: isScanClean ? 'rgba(16, 185, 129, 0.12)' : 'rgba(244, 63, 94, 0.12)',
+            borderColor: isScanClean ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.35)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              {scanResult.modifiedCount === 0 && scanResult.missingCount === 0 ? (
-                <ShieldCheck size={32} color="#16a34a" />
+              {isScanClean ? (
+                <ShieldCheck size={32} color="#10b981" />
               ) : (
-                <AlertTriangle size={32} color="#e11d48" />
+                <AlertTriangle size={32} color="#f43f5e" />
               )}
               <div>
-                <h3 style={{ margin: 0, color: scanResult.modifiedCount === 0 ? '#15803d' : '#be123c' }}>
-                  {scanResult.modifiedCount === 0 && scanResult.missingCount === 0
+                <h3 style={{ margin: 0, color: isScanClean ? '#10b981' : '#f43f5e' }}>
+                  {isScanClean
                     ? 'All Platform Assets 100% Cryptographically Verified'
                     : 'Integrity Discrepancies Detected!'}
                 </h3>
-                <div style={{ fontSize: '0.86rem', color: '#475569', marginTop: '3px' }}>
+                <div style={{ fontSize: '0.86rem', color: 'var(--color-text-muted)', marginTop: '3px' }}>
                   Scanned <strong>{scanResult.total}</strong> stored files: <strong>{scanResult.verifiedCount}</strong> verified,{' '}
                   <strong>{scanResult.modifiedCount}</strong> altered, <strong>{scanResult.missingCount}</strong> missing.
                 </div>
+                {renderFlaggedLine('Altered file', 'Altered files', alteredItems, '#f43f5e')}
+                {renderFlaggedLine('Missing file', 'Missing files', missingItems, '#f59e0b')}
               </div>
             </div>
             <button className="btn btn-secondary btn-small" onClick={() => setScanResult(null)}>
@@ -177,7 +213,7 @@ export default function ModeratorOverview() {
       <div className="panel">
         <div className="panel-header">
           <h2>Global Content Registry</h2>
-          <span style={{ fontSize: '0.84rem', color: '#64748b' }}>
+          <span style={{ fontSize: '0.84rem', color: 'var(--color-text-muted)' }}>
             {filtered.length} {filtered.length === 1 ? 'file' : 'files'} found
           </span>
         </div>
@@ -222,12 +258,12 @@ export default function ModeratorOverview() {
                 {filtered.map((item) => (
                   <tr key={item.content_id}>
                     <td>
-                      <div style={{ fontWeight: 600, color: '#0f172a' }}>{item.title}</div>
-                      <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{item.original_filename}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--color-text)' }}>{item.title}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>{item.original_filename}</div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 500 }}>{item.owner_name}</div>
-                      <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{item.owner_email}</div>
+                      <div style={{ fontWeight: 500, color: 'var(--color-text)' }}>{item.owner_name}</div>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)' }}>{item.owner_email}</div>
                     </td>
                     <td>{formatBytes(item.file_size)}</td>
                     <td>

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
-import { Palette, ShoppingBag, ShieldAlert, User, Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Palette, ShoppingBag, User, Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import AntigravityCanvas from '../components/AntigravityCanvas';
 import { useCardTilt } from '../hooks/useCardTilt';
 import ThemeToggle from '../components/ThemeToggle';
@@ -28,10 +28,9 @@ export default function Register() {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const roleParam = params.get('role');
-    if (roleParam === 'creator') setRole('CREATOR');
-    else if (roleParam === 'buyer' || roleParam === 'user') setRole('CONSUMER');
-    else if (roleParam === 'moderator') setRole('MODERATOR');
-  }, [location.search]);
+    if (roleParam === 'creator' || location.pathname === '/register/creator') setRole('CREATOR');
+    else if (roleParam === 'buyer' || roleParam === 'user' || location.pathname === '/register/buyer') setRole('CONSUMER');
+  }, [location.search, location.pathname]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -76,21 +75,12 @@ export default function Register() {
       desc: 'Explore the marketplace, acquire digital licenses, and stream/download files.',
       loginPath: '/login/buyer',
     },
-    MODERATOR: {
-      label: 'System Moderator',
-      themeClass: 'btn-moderator',
-      color: '#d97706',
-      bg: '#fef3c7',
-      icon: ShieldAlert,
-      desc: 'Audit system-wide files, manage security compliance, and run batch integrity tests.',
-      loginPath: '/login/moderator',
-    },
   };
 
   const activeMeta = roleMeta[role] || roleMeta.CONSUMER;
   const ActiveIcon = activeMeta.icon;
 
-  const roleClassKey = role === 'CREATOR' ? 'creator' : role === 'MODERATOR' ? 'moderator' : 'buyer';
+  const roleClassKey = role === 'CREATOR' ? 'creator' : 'buyer';
 
   return (
     <div className={`auth-page auth-page-${roleClassKey}`}>
@@ -156,14 +146,14 @@ export default function Register() {
 
         {/* Role Selector Tabs */}
         <label className="field-label" style={{ marginTop: '0' }}>Select Account Role</label>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '16px' }}>
           <button
             type="button"
             onClick={() => setRole('CREATOR')}
             className="btn"
             style={{
-              padding: '8px 4px',
-              fontSize: '0.78rem',
+              padding: '10px 8px',
+              fontSize: '0.82rem',
               flexDirection: 'column',
               gap: '4px',
               border: role === 'CREATOR' ? '2px solid #4f46e5' : '1px solid #cbd5e1',
@@ -179,8 +169,8 @@ export default function Register() {
             onClick={() => setRole('CONSUMER')}
             className="btn"
             style={{
-              padding: '8px 4px',
-              fontSize: '0.78rem',
+              padding: '10px 8px',
+              fontSize: '0.82rem',
               flexDirection: 'column',
               gap: '4px',
               border: role === 'CONSUMER' ? '2px solid #059669' : '1px solid #cbd5e1',
@@ -190,23 +180,6 @@ export default function Register() {
           >
             <ShoppingBag size={18} />
             <span>Buyer</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setRole('MODERATOR')}
-            className="btn"
-            style={{
-              padding: '8px 4px',
-              fontSize: '0.78rem',
-              flexDirection: 'column',
-              gap: '4px',
-              border: role === 'MODERATOR' ? '2px solid #d97706' : '1px solid #cbd5e1',
-              background: role === 'MODERATOR' ? '#fef3c7' : '#ffffff',
-              color: role === 'MODERATOR' ? '#d97706' : '#475569',
-            }}
-          >
-            <ShieldAlert size={18} />
-            <span>Moderator</span>
           </button>
         </div>
 

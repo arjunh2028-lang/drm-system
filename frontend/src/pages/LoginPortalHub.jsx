@@ -135,18 +135,16 @@ export default function LoginPortalHub() {
               <Link to="/login/moderator" className="btn btn-moderator btn-block">
                 Moderator Sign In <ArrowRight size={16} />
               </Link>
-              <Link
-                to="/register?role=moderator"
-                className="btn btn-ghost btn-block"
+              <div
                 style={{
-                  fontSize: '0.82rem',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  borderColor: 'rgba(255, 255, 255, 0.16)',
-                  backdropFilter: 'blur(8px)',
+                  fontSize: '0.78rem',
+                  textAlign: 'center',
+                  color: 'var(--color-text-muted, #94a3b8)',
+                  padding: '8px 10px',
                 }}
               >
-                Create Moderator Account
-              </Link>
+                Admin-provisioned access only
+              </div>
             </div>
           </div>
         </div>

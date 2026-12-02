@@ -39,7 +39,7 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/register/creator" element={<Register />} />
       <Route path="/register/buyer" element={<Register />} />
-      <Route path="/register/moderator" element={<Register />} />
+      <Route path="/register/moderator" element={<Navigate to="/login/moderator" replace />} />
 
       {/* Protected DRM application pages */}
       <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />

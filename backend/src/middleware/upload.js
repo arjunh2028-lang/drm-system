@@ -1,5 +1,6 @@
 const multer = require('multer');
 const path = require('path');
+const { UPLOAD_DIR } = require('../config/paths');
 
 // Only allow a conservative set of extensions for a college prototype.
 // This is a basic content-type/extension allowlist, not a full

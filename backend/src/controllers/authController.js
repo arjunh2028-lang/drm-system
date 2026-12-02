@@ -62,6 +62,12 @@ const register = asyncHandler(async (req, res) => {
   });
 });
 
+const ROLE_PORTAL_LABELS = Object.freeze({
+  CREATOR: 'Creator',
+  CONSUMER: 'Buyer',
+  MODERATOR: 'Moderator',
+});
+
 const login = asyncHandler(async (req, res) => {
   const { email, password, expectedRole } = req.body;
 
@@ -70,9 +76,10 @@ const login = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'Email and password are required.');
   }
 
+  const normalizedEmail = email.trim().toLowerCase();
   const [rows] = await pool.query(
     'SELECT user_id, name, email, role, password_hash FROM users WHERE email = ?',
-    [email.toLowerCase()]
+    [normalizedEmail]
   );
 
   if (rows.length === 0) {
@@ -87,9 +94,11 @@ const login = asyncHandler(async (req, res) => {
     throw new ApiError(401, 'Invalid email or password.');
   }
 
-  if (expectedRole && user.role !== expectedRole.toUpperCase()) {
-    await logSecurityEvent({ req, eventType: 'AUTHENTICATION_ROLE_MISMATCH', outcome: 'DENIED', detail: 'Login portal role did not match account role' });
-    throw new ApiError(403, `This account is registered as ${user.role}. Please use the ${user.role} login portal.`);
+  const normalizedExpectedRole = typeof expectedRole === 'string' ? expectedRole.trim().toUpperCase() : '';
+  if (normalizedExpectedRole && user.role !== normalizedExpectedRole) {
+    await logSecurityEvent({ req, actorId: user.user_id, eventType: 'ROLE_ACCESS_DENIED', detail: 'Portal role mismatch during login' });
+    const portalLabel = ROLE_PORTAL_LABELS[user.role] || user.role;
+    throw new ApiError(403, `This account is registered as ${portalLabel}. Please sign in through the ${portalLabel} portal.`);
   }
 
   const token = signToken(user);

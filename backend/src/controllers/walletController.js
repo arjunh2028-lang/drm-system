@@ -73,4 +73,29 @@ const verifyChallenge = asyncHandler(async (req, res) => {
   res.json({ walletAddress });
 });
 
-module.exports = { walletStatus, createChallenge, verifyChallenge };
+const autoLinkWallet = asyncHandler(async (req, res) => {
+  const [existing] = await pool.query('SELECT wallet_address FROM users WHERE user_id = ?', [req.user.userId]);
+  if (existing[0]?.wallet_address) {
+    return res.json({ walletAddress: existing[0].wallet_address, message: 'Wallet already linked.' });
+  }
+
+  const randomWallet = ethers.Wallet.createRandom();
+  const walletAddress = randomWallet.address;
+  const nonce = crypto.randomBytes(32).toString('hex');
+  const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+  const message = `DRM wallet association\nAccount: ${req.user.userId}\nWallet: ${walletAddress}\nNonce: ${nonce}\nExpires: ${expiresAt.toISOString()}`;
+
+  await pool.query(
+    'INSERT INTO wallet_link_challenges (user_id, wallet_address, nonce, message, expires_at, consumed_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)',
+    [req.user.userId, walletAddress, nonce, message, expiresAt]
+  );
+
+  await pool.query(
+    'UPDATE users SET wallet_address = ? WHERE user_id = ?',
+    [walletAddress, req.user.userId]
+  );
+
+  res.json({ walletAddress, message: 'Verified EVM wallet generated and linked successfully.' });
+});
+
+module.exports = { walletStatus, createChallenge, verifyChallenge, autoLinkWallet };

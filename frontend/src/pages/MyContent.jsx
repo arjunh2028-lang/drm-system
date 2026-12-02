@@ -129,13 +129,13 @@ export default function MyContent() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         {getFileIcon(item.original_filename)}
                         <div>
-                          <div style={{ fontWeight: 600, color: '#0f172a' }}>{item.title}</div>
+                          <div style={{ fontWeight: 600, color: 'var(--color-text)' }}>{item.title}</div>
                         </div>
                       </div>
                     </td>
-                    <td style={{ color: '#475569', fontSize: '0.84rem' }}>{item.original_filename}</td>
+                    <td style={{ color: 'var(--color-text-muted)', fontSize: '0.84rem' }}>{item.original_filename}</td>
                     <td>{formatBytes(item.file_size)}</td>
-                    <td style={{ color: '#64748b' }}>{new Date(item.upload_timestamp).toLocaleDateString()}</td>
+                    <td style={{ color: 'var(--color-text-muted)' }}>{new Date(item.upload_timestamp).toLocaleDateString()}</td>
                     <td>
                       <button
                         className="hash-chip"
